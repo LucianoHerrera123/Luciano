@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archivo Digital Local — Edición Marrón & Negro</title>
+  <!-- Logo en el icono de la pestaña del navegador -->
+  <link
+    id="favicon"
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23120e0b'/%3E%3Cpath d='M24 44V28a4 4 0 0 1 4-4h16M84 24h16a4 4 0 0 1 4 4v16M104 84v16a4 4 0 0 1-4 4H84M44 104H28a4 4 0 0 1-4-4V84' fill='none' stroke='%23c6925e' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M42 26h30l14 14v32H42z' fill='%23f5e6d3'/%3E%3Cpath d='M72 26v14h14z' fill='%23d4b38c'/%3E%3Cpath d='M28 52h24l6 8h42a4 4 0 0 1 4 4v34a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V56a4 4 0 0 1 4-4z' fill='%239b6336'/%3E%3Ccircle cx='88' cy='82' r='22' fill='%23120e0b' stroke='%23c6925e' stroke-width='5'/%3E%3Ccircle cx='88' cy='82' r='11' fill='none' stroke='%23c6925e' stroke-width='4'/%3E%3C/svg%3E"
+  />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <style>
+    :root {
+      --bg-black: #0a0807;
+      --bg-elevated: #14100d;
+      --bg-brown-dark: #1d1510;
+      --bg-brown-mid: #2b1e16;
+      --brown-accent: #7c4d2b;
+      --brown-light: #c6925e;
+      --gold-trim: #b8864b;
+      --text-main: #f5efe8;
+      --text-muted: #b8a898;
+      --border-brown: #3d2a1d;
+      --border-gold: rgba(198, 146, 94, 0.38);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.16);
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg-black);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(124, 77, 43, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(198, 146, 94, 0.12), transparent 40%),
+        linear-gradient(180deg, #090706 0%, #110d0a 55%, #090706 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .icon-svg {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-svg-lg {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+    }
+
+    /* Encabezado con logo incorporado */
+    header {
+      position: relative;
+      background: linear-gradient(135deg, #17110d 0%, #241811 55%, #130e0b 100%);
+      padding: 20px 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 225, 190, 0.08);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--brown-light), var(--gold-trim), transparent);
+    }
+
+    .header-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .app-logo-badge {
+      width: 66px;
+      height: 66px;
+      flex: 0 0 66px;
+      border-radius: 16px;
+      background: #120e0b;
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 18px rgba(198, 146, 94, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .app-logo-svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 640px) {
+      .header-brand-group {
+        margin-left: 0;
+        text-align: left;
+        width: 100%;
+        flex-direction: row-reverse;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--brown-light);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.3px;
+      color: #fff8f0;
+    }
+
+    .subtitle {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .ornament-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 4px 0 14px;
+      color: var(--brown-light);
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b542b 0%, #5e3518 100%);
+      color: #fff7ed;
+      border-color: rgba(214, 165, 116, 0.48);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #a36435 0%, #73421f 100%);
+      box-shadow: 0 8px 22px rgba(139, 84, 43, 0.35);
+    }
+
+    .btn-secondary {
+      background: #1e1611;
+      color: var(--text-main);
+      border-color: var(--border-brown);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #2c2018;
+      border-color: var(--brown-light);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-angular {
+      border-radius: 4px;
+      clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+      padding: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, rgba(24, 18, 14, 0.95) 0%, rgba(15, 11, 9, 0.98) 100%);
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-brown);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      margin-bottom: 18px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-brown);
+      border-radius: 9px;
+      font-size: 0.93rem;
+      background: #0d0a08;
+      color: var(--text-main);
+      transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder { color: #8c7a6b; }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--brown-light);
+      box-shadow: 0 0 0 3px rgba(198, 146, 94, 0.16);
+    }
+
+    .input-detected {
+      border-color: var(--success) !important;
+      background-color: rgba(20, 48, 30, 0.55) !important;
+      color: #ecfdf5 !important;
+    }
+
+    .field-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-indicator {
+      flex: 0 0 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.15s ease;
+    }
+
+    .check-ok {
+      background: var(--success-bg);
+      color: #4ade80;
+      border: 2px solid var(--success);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.28);
+    }
+
+    .check-empty {
+      background: #140f0c;
+      color: #786759;
+      border: 1px solid #38271c;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .form-grid { display: grid; gap: 16px; }
+    .three-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .span-2 { grid-column: span 2; }
+    @media (max-width: 820px) {
+      .three-cols { grid-template-columns: 1fr; }
+      .span-2 { grid-column: span 1; }
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #e6d5c3;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .capture-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .preview-box {
+      margin-top: 12px;
+      border: 1px dashed var(--border-gold);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      background: #0c0907;
+    }
+    .preview-box img {
+      max-height: 230px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border-brown);
+    }
+
+    .auto-box {
+      background: linear-gradient(145deg, rgba(44, 29, 19, 0.72) 0%, rgba(18, 13, 10, 0.92) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .client-box {
+      background: linear-gradient(145deg, rgba(31, 21, 15, 0.85) 0%, rgba(13, 10, 8, 0.95) 100%);
+      border: 1px solid var(--border-brown);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(198, 146, 94, 0.2);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .box-title {
+      font-size: 0.96rem;
+      color: var(--brown-light);
+      letter-spacing: 0.3px;
+    }
+
+    .status-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(146, 64, 14, 0.35);
+      border: 1px solid rgba(217, 119, 6, 0.5);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .detected-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #4ade80;
+      background: var(--success-bg);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .doc-card {
+      position: relative;
+      background: linear-gradient(180deg, #19120e 0%, #100c09 100%);
+      border: 1px solid var(--border-brown);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .doc-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--brown-light);
+      box-shadow: 0 16px 30px rgba(0, 0, 0, 0.72);
+    }
+
+    .doc-thumb {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      background: #090706;
+      border-bottom: 1px solid var(--border-brown);
+      cursor: pointer;
+    }
+
+    .doc-body { padding: 14px; }
+    .doc-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: #fff9f2;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(139, 84, 43, 0.28);
+      color: #e6be94;
+      border: 1px solid rgba(198, 146, 94, 0.4);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      margin-right: 5px;
+    }
+
+    .badge-amount {
+      background: rgba(217, 119, 6, 0.22);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .meta-list {
+      margin: 8px 0;
+      padding: 10px;
+      background: rgba(10, 7, 5, 0.78);
+      border: 1px solid rgba(198, 146, 94, 0.16);
+      border-radius: 9px;
+      font-size: 0.82rem;
+      display: grid;
+      gap: 4px;
+      color: #e7d9ca;
+    }
+
+    .meta-list strong { color: var(--brown-light); }
+
+    .doc-date {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .doc-actions {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-brown);
+      background: rgba(11, 8, 6, 0.7);
+      display: flex;
+      gap: 8px;
+    }
+    .doc-actions button { flex: 1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 3, 2, 0.84);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: linear-gradient(180deg, #1b140f 0%, #0e0a08 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      max-width: 820px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 55vh;
+      object-fit: contain;
+      background: #070504;
+      border: 1px solid var(--border-brown);
+      border-radius: 10px;
+      margin: 12px 0;
+    }
+
+    .raw-text-box {
+      background: #090706;
+      border: 1px solid var(--border-brown);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      max-height: 160px;
+      overflow-y: auto;
+      color: #d6c5b3;
+      margin-top: 8px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      background: linear-gradient(180deg, #17110d 0%, #100c09 100%);
+      border: 1px dashed var(--border-gold);
+      border-radius: var(--radius);
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app">
+    <header>
+      <button class="btn btn-primary" @click="abrirFormulario">
+        <svg v-if="!mostrarFormulario" class="icon-svg" viewBox="0 0 24 24">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <svg v-else class="icon-svg" viewBox="0 0 24 24">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+        <span>{{ mostrarFormulario ? 'Cerrar formulario' : 'Nuevo documento' }}</span>
+      </button>
+
+      <div class="header-brand-group">
+        <div>
+          <div class="brand-tag">
+            <svg class="icon-svg" style="width:14px;height:14px;" viewBox="0 0 24 24">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span>Bóveda Documental Local</span>
+          </div>
+          <h1>Archivo Digital Local</h1>
+          <p class="subtitle">Análisis automático de comprobantes, fechas y cliente — 100% local, sin nube</p>
+        </div>
+
+        <!-- Logo en el encabezado -->
+        <div class="app-logo-badge" title="Archivo Digital Local">
+          <svg class="app-logo-svg" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="folderGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c48955" />
+                <stop offset="55%" stop-color="#986033" />
+                <stop offset="100%" stop-color="#6e411e" />
+              </linearGradient>
+              <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#dfb082" />
+                <stop offset="100%" stop-color="#9e6739" />
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" rx="26" fill="#120e0b" />
+            <!-- Esquinas de escáner -->
+            <path d="M22 42V26a4 4 0 0 1 4-4h16" fill="none" stroke="url(#frameGrad)" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M86 22h16a4 4 0 0 1 4 4v16" fill="none" stroke="url(#frameGrad)" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M106 86v16a4 4 0 0 1-4 4H86" fill="none" stroke="url(#frameGrad)" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M42 106H26a4 4 0 0 1-4-4V86" fill="none" stroke="url(#frameGrad)" stroke-width="6.5" stroke-linecap="round" />
+            <!-- Hoja de documento -->
+            <path d="M40 28h32l14 14v32H40z" fill="#f7ead9" />
+            <path d="M72 28v14h14z" fill="#d7b791" />
+            <line x1="48" y1="44" x2="66" y2="44" stroke="#5c3b22" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="48" y1="52" x2="76" y2="52" stroke="#5c3b22" stroke-width="3.5" stroke-linecap="round" />
+            <line x1="48" y1="60" x2="72" y2="60" stroke="#5c3b22" stroke-width="3.5" stroke-linecap="round" />
+            <!-- Carpeta marrón -->
+            <path d="M26 54h25l7 8h44a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4V58a4 4 0 0 1 4-4z" fill="url(#folderGrad)" stroke="#3d2616" stroke-width="2" />
+            <!-- Diafragma de cámara -->
+            <circle cx="88" cy="84" r="21" fill="#120e0b" stroke="url(#frameGrad)" stroke-width="5" />
+            <circle cx="88" cy="84" r="12" fill="none" stroke="url(#frameGrad)" stroke-width="3.5" />
+            <line x1="88" y1="63" x2="97" y2="73" stroke="url(#frameGrad)" stroke-width="2.5" />
+            <line x1="109" y1="84" x2="99" y2="93" stroke="url(#frameGrad)" stroke-width="2.5" />
+            <line x1="88" y1="105" x2="79" y2="95" stroke="url(#frameGrad)" stroke-width="2.5" />
+            <line x1="67" y1="84" x2="77" y2="75" stroke="url(#frameGrad)" stroke-width="2.5" />
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <div class="ornament-divider">Gestión Privada en Dispositivo</div>
+
+    <!-- Alta y análisis automático -->
+    <section v-if="mostrarFormulario" class="panel">
+      <h2 style="font-size: 1.1rem; color: #fff6eb; margin-bottom: 14px;">
+        Cargar y analizar documento
+      </h2>
+
+      <div class="form-grid">
+        <div>
+          <label>1. Tomá foto o seleccioná el comprobante / factura</label>
+          <div class="capture-actions">
+            <button
+              v-if="nuevoDoc.textoCompleto"
+              type="button"
+              class="btn btn-secondary"
+              @click="reanalizarTexto"
+              :disabled="leyendoOCR"
+            >
+              <svg class="icon-svg" viewBox="0 0 24 24">
+                <path d="M21 2v6h-6"></path>
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                <path d="M3 22v-6h6"></path>
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+              </svg>
+              <span>Re-analizar texto</span>
+            </button>
+
+            <button type="button" class="btn btn-secondary" @click="$refs.galeriaInput.click()" :disabled="leyendoOCR">
+              <svg class="icon-svg" viewBox="0 0 24 24">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Elegir de galería / archivos</span>
+            </button>
+
+            <button type="button" class="btn btn-primary" @click="$refs.camaraInput.click()" :disabled="leyendoOCR">
+              <svg class="icon-svg" viewBox="0 0 24 24">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>Usar cámara</span>
+            </button>
+          </div>
+
+          <input
+            ref="camaraInput"
+            type="file"
+            accept="image/*"
+            capture="environment"
+            style="display: none;"
+            @change="procesarArchivo"
+          />
+          <input
+            ref="galeriaInput"
+            type="file"
+            accept="image/*"
+            style="display: none;"
+            @change="procesarArchivo"
+          />
+
+          <div v-if="nuevoDoc.imagen" class="preview-box">
+            <img :src="nuevoDoc.imagen" alt="Vista previa del documento" />
+          </div>
+        </div>
+
+        <!-- Documento, empresa, monto y fechas separadas -->
+        <div class="auto-box">
+          <div class="box-header">
+            <strong class="box-title">2. Datos del documento y fechas (automático)</strong>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <span class="detected-counter">
+                <svg class="icon-svg" style="width:15px;height:15px;" viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>{{ totalDetectados }}/{{ totalCampos }} detectados</span>
+              </span>
+              <span v-if="estadoOCR" class="status-badge">{{ estadoOCR }}</span>
+            </div>
+          </div>
+
+          <div class="three-cols">
+            <div>
+              <label for="conceptoAuto">¿De qué es? (Tipo / Servicio)</label>
+              <div class="field-wrap">
+                <input
+                  id="conceptoAuto"
+                  v-model.trim="nuevoDoc.analisis.concepto"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.analisis.concepto) }"
+                  type="text"
+                  placeholder="Ej.: Factura de luz"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.analisis.concepto) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.analisis.concepto) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.analisis.concepto)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="empresaAuto">Empresa / Emisor</label>
+              <div class="field-wrap">
+                <input
+                  id="empresaAuto"
+                  v-model.trim="nuevoDoc.analisis.empresa"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.analisis.empresa) }"
+                  type="text"
+                  placeholder="Ej.: EDELaR"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.analisis.empresa) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.analisis.empresa) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.analisis.empresa)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="montoAuto">Cuánto debe / Total</label>
+              <div class="field-wrap">
+                <input
+                  id="montoAuto"
+                  v-model.trim="nuevoDoc.analisis.monto"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.analisis.monto) }"
+                  type="text"
+                  placeholder="Ej.: $ 18.450,00"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.analisis.monto) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.analisis.monto) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.analisis.monto)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="fechaEmisionAuto">Fecha de emisión</label>
+              <div class="field-wrap">
+                <input
+                  id="fechaEmisionAuto"
+                  v-model.trim="nuevoDoc.analisis.fechaEmision"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.analisis.fechaEmision) }"
+                  type="text"
+                  placeholder="Ej.: 15/11/2026"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.analisis.fechaEmision) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.analisis.fechaEmision) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.analisis.fechaEmision)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="fechaVencimientoAuto">Fecha de vencimiento</label>
+              <div class="field-wrap">
+                <input
+                  id="fechaVencimientoAuto"
+                  v-model.trim="nuevoDoc.analisis.fechaVencimiento"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.analisis.fechaVencimiento) }"
+                  type="text"
+                  placeholder="Ej.: 10/12/2026"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.analisis.fechaVencimiento) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.analisis.fechaVencimiento) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.analisis.fechaVencimiento)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="fechaPagoAuto">Fecha de pago</label>
+              <div class="field-wrap">
+                <input
+                  id="fechaPagoAuto"
+                  v-model.trim="nuevoDoc.analisis.fechaPago"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.analisis.fechaPago) }"
+                  type="text"
+                  placeholder="Ej.: 20/11/2026 (si figura)"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.analisis.fechaPago) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.analisis.fechaPago) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.analisis.fechaPago)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="categoriaDoc">Categoría</label>
+              <div class="field-wrap">
+                <select
+                  id="categoriaDoc"
+                  v-model="nuevoDoc.categoria"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.categoria) }"
+                >
+                  <option value="" disabled>Automática o elegí</option>
+                  <option v-for="cat in categorias" :key="cat" :value="cat">{{ cat }}</option>
+                </select>
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.categoria) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.categoria) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.categoria)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="span-2">
+              <label for="nombreDoc">Título en el archivo</label>
+              <div class="field-wrap">
+                <input
+                  id="nombreDoc"
+                  v-model.trim="nuevoDoc.nombre"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.nombre) }"
+                  type="text"
+                  placeholder="Se genera automáticamente"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.nombre) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.nombre) ? 'Listo' : 'Pendiente'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.nombre)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Datos del cliente extraídos automáticamente -->
+        <div class="client-box">
+          <div class="box-header">
+            <strong class="box-title">3. Datos del cliente (extraídos automáticamente)</strong>
+            <span class="subtitle">El visto verde indica qué datos ya detectó la web</span>
+          </div>
+
+          <div class="three-cols">
+            <div>
+              <label for="clienteNombre">Nombre del cliente</label>
+              <div class="field-wrap">
+                <input
+                  id="clienteNombre"
+                  v-model.trim="nuevoDoc.cliente.nombre"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.cliente.nombre) }"
+                  type="text"
+                  placeholder="Detectado automáticamente"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.cliente.nombre) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.cliente.nombre) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.cliente.nombre)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="clienteNumero">Número de cliente / cuenta</label>
+              <div class="field-wrap">
+                <input
+                  id="clienteNumero"
+                  v-model.trim="nuevoDoc.cliente.numero"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.cliente.numero) }"
+                  type="text"
+                  placeholder="Detectado automáticamente"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.cliente.numero) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.cliente.numero) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.cliente.numero)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <label for="clienteDni">DNI / CUIT del cliente</label>
+              <div class="field-wrap">
+                <input
+                  id="clienteDni"
+                  v-model.trim="nuevoDoc.cliente.dni"
+                  :class="{ 'input-detected': tieneValor(nuevoDoc.cliente.dni) }"
+                  type="text"
+                  placeholder="Detectado automáticamente"
+                />
+                <span
+                  class="check-indicator"
+                  :class="tieneValor(nuevoDoc.cliente.dni) ? 'check-ok' : 'check-empty'"
+                  :title="tieneValor(nuevoDoc.cliente.dni) ? 'Detectado automáticamente' : 'No detectado aún'"
+                >
+                  <svg v-if="tieneValor(nuevoDoc.cliente.dni)" class="icon-svg icon-svg-lg" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span v-else>—</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <details v-if="nuevoDoc.textoCompleto" style="margin-top: 12px;">
+            <summary style="cursor: pointer; font-size: 0.82rem; font-weight: 600; color: var(--brown-light);">
+              Ver texto crudo leído por OCR (para comprobar qué leyó la imagen)
+            </summary>
+            <div class="raw-text-box">{{ nuevoDoc.textoCompleto }}</div>
+          </details>
+        </div>
+
+        <p v-if="errorForm" class="error-msg">{{ errorForm }}</p>
+
+        <div style="display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary" @click="guardarDocumento" :disabled="leyendoOCR">
+            <svg class="icon-svg" viewBox="0 0 24 24">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+              <polyline points="17 21 17 13 7 13 7 21"></polyline>
+              <polyline points="7 3 7 8 15 8"></polyline>
+            </svg>
+            <span>{{ leyendoOCR ? 'Analizando documento...' : 'Guardar localmente' }}</span>
+          </button>
+
+          <button type="button" class="btn btn-secondary" @click="cancelarFormulario" :disabled="leyendoOCR">
+            <svg class="icon-svg" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+            <span>Cancelar</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Búsqueda y filtro -->
+    <section class="panel">
+      <div class="filters">
+        <select v-model="categoriaFiltro">
+          <option value="Todas">Todas las categorías</option>
+          <option v-for="cat in categorias" :key="cat" :value="cat">{{ cat }}</option>
+        </select>
+
+        <input
+          v-model.trim="busqueda"
+          type="search"
+          placeholder="Buscar por concepto, empresa, monto, fecha, cliente, N° cliente o DNI..."
+        />
+      </div>
+      <p class="subtitle">
+        Mostrando {{ documentosFiltrados.length }} de {{ documentos.length }} documento(s)
+      </p>
+    </section>
+
+    <!-- Listado -->
+    <section v-if="documentosFiltrados.length > 0" class="docs-grid">
+      <article v-for="doc in documentosFiltrados" :key="doc.id" class="doc-card">
+        <div>
+          <img
+            :src="doc.imagen"
+            :alt="doc.nombre"
+            class="doc-thumb"
+            @click="verDocumento(doc)"
+          />
+          <div class="doc-body">
+            <span class="badge">{{ doc.categoria }}</span>
+            <span v-if="doc.analisis?.monto" class="badge badge-amount">Monto: {{ doc.analisis.monto }}</span>
+            <h3 class="doc-title">{{ doc.nombre }}</h3>
+
+            <div class="meta-list">
+              <div v-if="doc.analisis?.concepto"><strong>Concepto:</strong> {{ doc.analisis.concepto }}</div>
+              <div v-if="doc.analisis?.empresa"><strong>Empresa:</strong> {{ doc.analisis.empresa }}</div>
+              <div v-if="doc.analisis?.monto"><strong>Monto / Total:</strong> {{ doc.analisis.monto }}</div>
+              <div v-if="doc.analisis?.fechaEmision"><strong>Emisión:</strong> {{ doc.analisis.fechaEmision }}</div>
+              <div v-if="doc.analisis?.fechaVencimiento"><strong>Vencimiento:</strong> {{ doc.analisis.fechaVencimiento }}</div>
+              <div v-if="doc.analisis?.fechaPago"><strong>Pago:</strong> {{ doc.analisis.fechaPago }}</div>
+              <div v-if="doc.cliente?.nombre"><strong>Cliente:</strong> {{ doc.cliente.nombre }}</div>
+              <div v-if="doc.cliente?.numero"><strong>N° Cliente:</strong> {{ doc.cliente.numero }}</div>
+              <div v-if="doc.cliente?.dni"><strong>DNI / CUIT:</strong> {{ doc.cliente.dni }}</div>
+            </div>
+
+            <p class="doc-date">Cargado en app: {{ doc.fecha }}</p>
+          </div>
+        </div>
+
+        <div class="doc-actions">
+          <button class="btn btn-danger btn-angular" @click="eliminarDocumento(doc.id)">
+            <svg class="icon-svg" viewBox="0 0 24 24">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+            <span>Eliminar</span>
+          </button>
+
+          <button class="btn btn-secondary btn-angular" @click="verDocumento(doc)">
+            <svg class="icon-svg" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>Consultar</span>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <div v-else class="empty">
+      No hay documentos que coincidan con la búsqueda o aún no cargaste ninguno.
+    </div>
+
+    <!-- Modal de consulta -->
+    <div v-if="documentoSeleccionado" class="modal-backdrop" @click.self="documentoSeleccionado = null">
+      <div class="modal-card">
+        <span class="badge">{{ documentoSeleccionado.categoria }}</span>
+        <span v-if="documentoSeleccionado.analisis?.monto" class="badge badge-amount">
+          Monto: {{ documentoSeleccionado.analisis.monto }}
+        </span>
+        <h2 style="font-size: 1.25rem; color: #fff8f0; margin-top: 4px;">{{ documentoSeleccionado.nombre }}</h2>
+        <p class="doc-date">Cargado en app el: {{ documentoSeleccionado.fecha }}</p>
+
+        <div class="meta-list" style="margin-top: 12px;">
+          <div v-if="documentoSeleccionado.analisis?.concepto">
+            <strong>¿De qué se trata?:</strong> {{ documentoSeleccionado.analisis.concepto }}
+          </div>
+          <div v-if="documentoSeleccionado.analisis?.empresa">
+            <strong>Empresa:</strong> {{ documentoSeleccionado.analisis.empresa }}
+          </div>
+          <div v-if="documentoSeleccionado.analisis?.monto">
+            <strong>Monto / A pagar:</strong> {{ documentoSeleccionado.analisis.monto }}
+          </div>
+          <div v-if="documentoSeleccionado.analisis?.fechaEmision">
+            <strong>Fecha de emisión:</strong> {{ documentoSeleccionado.analisis.fechaEmision }}
+          </div>
+          <div v-if="documentoSeleccionado.analisis?.fechaVencimiento">
+            <strong>Fecha de vencimiento:</strong> {{ documentoSeleccionado.analisis.fechaVencimiento }}
+          </div>
+          <div v-if="documentoSeleccionado.analisis?.fechaPago">
+            <strong>Fecha de pago:</strong> {{ documentoSeleccionado.analisis.fechaPago }}
+          </div>
+          <div v-if="documentoSeleccionado.cliente?.nombre">
+            <strong>Nombre del cliente:</strong> {{ documentoSeleccionado.cliente.nombre }}
+          </div>
+          <div v-if="documentoSeleccionado.cliente?.numero">
+            <strong>Número de cliente:</strong> {{ documentoSeleccionado.cliente.numero }}
+          </div>
+          <div v-if="documentoSeleccionado.cliente?.dni">
+            <strong>DNI / CUIT:</strong> {{ documentoSeleccionado.cliente.dni }}
+          </div>
+        </div>
+
+        <img :src="documentoSeleccionado.imagen" :alt="documentoSeleccionado.nombre" class="modal-img" />
+
+        <details v-if="documentoSeleccionado.textoCompleto">
+          <summary style="cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--brown-light);">
+            Ver texto completo leído del documento
+          </summary>
+          <div class="raw-text-box">{{ documentoSeleccionado.textoCompleto }}</div>
+        </details>
+
+        <div class="modal-footer">
+          <button class="btn btn-danger btn-angular" @click="eliminarDocumento(documentoSeleccionado.id)">
+            <svg class="icon-svg" viewBox="0 0 24 24">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            </svg>
+            <span>Eliminar documento</span>
+          </button>
+
+          <button class="btn btn-secondary btn-angular" @click="documentoSeleccionado = null">
+            <span>Cerrar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed, onMounted, watch } = Vue;
+
+    const STORAGE_KEY = 'empresa_documentos_locales_v9';
+
+    createApp({
+      setup() {
+        const categorias = ['Facturas', 'Comprobantes', 'Contratos', 'Otros'];
+        const documentos = ref([]);
+        const mostrarFormulario = ref(false);
+        const busqueda = ref('');
+        const categoriaFiltro = ref('Todas');
+        const documentoSeleccionado = ref(null);
+        const errorForm = ref('');
+        const leyendoOCR = ref(false);
+        const estadoOCR = ref('');
+
+        const crearEstadoInicial = () => ({
+          nombre: '',
+          categoria: '',
+          imagen: '',
+          textoCompleto: '',
+          analisis: {
+            concepto: '',
+            empresa: '',
+            monto: '',
+            fechaEmision: '',
+            fechaVencimiento: '',
+            fechaPago: ''
+          },
+          cliente: {
+            nombre: '',
+            numero: '',
+            dni: ''
+          }
+        });
+
+        const nuevoDoc = ref(crearEstadoInicial());
+
+        const tieneValor = (val) => Boolean(val && String(val).trim().length > 0);
+
+        const totalCampos = 10;
+        const totalDetectados = computed(() => {
+          const a = nuevoDoc.value.analisis;
+          const c = nuevoDoc.value.cliente;
+          const valores = [
+            a.concepto,
+            a.empresa,
+            a.monto,
+            a.fechaEmision,
+            a.fechaVencimiento,
+            a.fechaPago,
+            nuevoDoc.value.categoria,
+            c.nombre,
+            c.numero,
+            c.dni
+          ];
+          return valores.filter((v) => tieneValor(v)).length;
+        });
+
+        onMounted(() => {
+          try {
+            const guardados = localStorage.getItem(STORAGE_KEY);
+            if (guardados) {
+              documentos.value = JSON.parse(guardados);
+            }
+          } catch (e) {
+            console.error('Error al leer almacenamiento local:', e);
+          }
+        });
+
+        watch(
+          documentos,
+          (valorActual) => {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(valorActual));
+            } catch (e) {
+              errorForm.value = 'El almacenamiento local está lleno. Eliminá algún documento.';
+            }
+          },
+          { deep: true }
+        );
+
+        const documentosFiltrados = computed(() => {
+          const texto = busqueda.value.toLowerCase();
+          return documentos.value.filter((doc) => {
+            const coincideCategoria =
+              categoriaFiltro.value === 'Todas' || doc.categoria === categoriaFiltro.value;
+
+            const a = doc.analisis || {};
+            const c = doc.cliente || {};
+
+            const coincideTexto =
+              !texto ||
+              doc.nombre.toLowerCase().includes(texto) ||
+              doc.categoria.toLowerCase().includes(texto) ||
+              (a.concepto && a.concepto.toLowerCase().includes(texto)) ||
+              (a.empresa && a.empresa.toLowerCase().includes(texto)) ||
+              (a.monto && a.monto.toLowerCase().includes(texto)) ||
+              (a.fechaEmision && a.fechaEmision.toLowerCase().includes(texto)) ||
+              (a.fechaVencimiento && a.fechaVencimiento.toLowerCase().includes(texto)) ||
+              (a.fechaPago && a.fechaPago.toLowerCase().includes(texto)) ||
+              (c.nombre && c.nombre.toLowerCase().includes(texto)) ||
+              (c.numero && c.numero.toLowerCase().includes(texto)) ||
+              (c.dni && c.dni.toLowerCase().includes(texto));
+
+            return coincideCategoria && coincideTexto;
+          });
+        });
+
+        const abrirFormulario = () => {
+          errorForm.value = '';
+          mostrarFormulario.value = !mostrarFormulario.value;
+        };
+
+        const cancelarFormulario = () => {
+          nuevoDoc.value = crearEstadoInicial();
+          errorForm.value = '';
+          estadoOCR.value = '';
+          leyendoOCR.value = false;
+          mostrarFormulario.value = false;
+        };
+
+        const prepararImagenParaOCR = (dataUrl, maxAncho = 1800) => {
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+              let { width, height } = img;
+              if (width > maxAncho) {
+                height = Math.round((height * maxAncho) / width);
+                width = maxAncho;
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.filter = 'grayscale(100%) contrast(130%)';
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', 0.88));
+            };
+            img.src = dataUrl;
+          });
+        };
+
+        const limpiarDigitosOCR = (str) => {
+          return (str || '')
+            .replace(/[oO]/g, '0')
+            .replace(/[lIi|]/g, '1')
+            .replace(/[bB]/g, '8')
+            .replace(/[sS]/g, '5');
+        };
+
+        const extraerValorEtiqueta = (lineas, regexEtiqueta) => {
+          for (let i = 0; i < lineas.length; i++) {
+            const linea = lineas[i];
+            const matchMismaLinea = linea.match(
+              new RegExp(`${regexEtiqueta.source}\\s*[:#\\-º°.]*\\s*(.+)$`, 'i')
+            );
+            if (matchMismaLinea && matchMismaLinea[1] && matchMismaLinea[1].trim().length > 0) {
+              const val = matchMismaLinea[1].trim();
+              if (!/^(?:DNI|CUIT|CUIL|N[°ºo.]?\s*CLIENTE|CUENTA|VENCIMIENTO|FECHA)$/i.test(val)) {
+                return val;
+              }
+            }
+            if (new RegExp(`${regexEtiqueta.source}\\s*[:#\\-º°.]*$`, 'i').test(linea) && lineas[i + 1]) {
+              return lineas[i + 1].trim();
+            }
+          }
+          return '';
+        };
+
+        const extraerFechaCercaDe = (texto, regexEtiqueta) => {
+          const matchLinea = texto.match(
+            new RegExp(`${regexEtiqueta.source}[^\\d\\n]{0,30}(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})`, 'i')
+          );
+          return matchLinea ? matchLinea[1] : '';
+        };
+
+        const analizarDocumentoAutomatico = (texto) => {
+          const limpio = texto.replace(/\r/g, '');
+          const lineas = limpio
+            .split('\n')
+            .map((l) => l.trim())
+            .filter((l) => l.length > 0);
+
+          let concepto = '';
+          let categoria = 'Otros';
+
+          if (/energ[íi]a|luz|electricidad|kwh|edenor|edesur|epec|edelar/i.test(limpio)) {
+            concepto = /factura/i.test(limpio) ? 'Factura de electricidad / luz' : 'Comprobante de luz';
+            categoria = 'Facturas';
+          } else if (/agua|cloacas|saneamiento|aguas/i.test(limpio)) {
+            concepto = /factura/i.test(limpio) ? 'Factura de agua' : 'Comprobante de agua';
+            categoria = 'Facturas';
+          } else if (/gas|metro\s*c[úu]bico|m3|naturgy|ecogas|camuzzi/i.test(limpio)) {
+            concepto = /factura/i.test(limpio) ? 'Factura de gas' : 'Comprobante de gas';
+            categoria = 'Facturas';
+          } else if (/internet|fibra|wi-?fi|telefon[íi]a|m[óo]vil|datos|personal|movistar|claro|fibertel/i.test(limpio)) {
+            concepto = /factura/i.test(limpio) ? 'Factura de internet / telefonía' : 'Comprobante de servicio';
+            categoria = 'Facturas';
+          } else if (/comprobante|transferencia|pago\s*exitoso|recibo|ticket|operaci[óo]n|cbu|alias/i.test(limpio)) {
+            concepto = 'Comprobante de pago / operación';
+            categoria = 'Comprobantes';
+          } else if (/contrato|cl[áa]usula|locaci[óo]n|alquiler|partes|plazo/i.test(limpio)) {
+            concepto = 'Contrato';
+            categoria = 'Contratos';
+          } else if (/factura|cae|iva|subtotal|importe/i.test(limpio)) {
+            concepto = 'Factura';
+            categoria = 'Facturas';
+          } else {
+            concepto = 'Documento escaneado';
+          }
+
+          let empresa = '';
+          const empresasConocidas = [
+            'EDELaR', 'EPEC', 'Edenor', 'Edesur', 'Naturgy', 'Ecogas', 'Camuzzi',
+            'Personal', 'Movistar', 'Claro', 'Fibertel', 'Telecom',
+            'Mercado Pago', 'Ualá', 'Brubank', 'Santander', 'BBVA', 'Macro', 'Galicia', 'Nación'
+          ];
+
+          for (const emp of empresasConocidas) {
+            const regexEmp = new RegExp(`\\b${emp.replace(/\s+/g, '\\s+')}\\b`, 'i');
+            if (regexEmp.test(limpio)) {
+              empresa = emp;
+              break;
+            }
+          }
+
+          if (!empresa) {
+            for (const linea of lineas.slice(0, 8)) {
+              if (/\b(S\.?A\.?|S\.?R\.?L\.?|S\.?A\.?U\.?|EMPRESA|SERVICIOS|COMPA[ÑN][ÍI]A)\b/i.test(linea) && linea.length <= 55) {
+                empresa = linea;
+                break;
+              }
+            }
+          }
+
+          let monto = '';
+          const patronesMonto = [
+            /(?:TOTAL\s*A\s*PAGAR|A\s*PAGAR|SALDO\s*A\s*PAGAR|DEUDA\s*TOTAL|MONTO\s*A\s*PAGAR)[:\s$]*([\d.]+,\d{2}|[\d,]+\.\d{2}|[\d.]+)/i,
+            /(?:IMPORTE\s*TOTAL|TOTAL\s*GENERAL|TOTAL|MONTO|IMPORTE)[:\s$]*([\d.]+,\d{2}|[\d,]+\.\d{2}|[\d.]+)/i,
+            /\$\s*([\d.]+,\d{2}|[\d,]+\.\d{2})/
+          ];
+
+          for (const patron of patronesMonto) {
+            const m = limpio.match(patron);
+            if (m && m[1]) {
+              monto = '$ ' + m[1].trim();
+              break;
+            }
+          }
+
+          let fechaVencimiento = extraerFechaCercaDe(
+            limpio,
+            /(?:VENCIMIENTO|VENCE|FECHA\s*DE\s*VTO|1[°º]?\s*VTO\.?|2[°º]?\s*VTO\.?|VTO\.?)/i
+          );
+          let fechaPago = extraerFechaCercaDe(
+            limpio,
+            /(?:FECHA\s*DE\s*PAGO|PAGADO\s*EL|PAGADO|ACREDITADO\s*EL|PAGO)/i
+          );
+          let fechaEmision = extraerFechaCercaDe(
+            limpio,
+            /(?:FECHA\s*DE\s*EMISI[ÓO]N|EMISI[ÓO]N|EMITIDO|FECHA\s*COMPROBANTE|FECHA)/i
+          );
+
+          const todasLasFechas = [...limpio.matchAll(/\b(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})\b/g)].map((m) => m[1]);
+          const fechasUsadas = new Set([fechaVencimiento, fechaPago, fechaEmision].filter(Boolean));
+          const fechasLibres = todasLasFechas.filter((f) => !fechasUsadas.has(f));
+
+          if (!fechaEmision && fechasLibres.length > 0) fechaEmision = fechasLibres.shift();
+          if (!fechaVencimiento && fechasLibres.length > 0) fechaVencimiento = fechasLibres.shift();
+          if (!fechaPago && /pagado|comprobante\s*de\s*pago|transferencia\s*exitosa/i.test(limpio) && fechasLibres.length > 0) {
+            fechaPago = fechasLibres.shift();
+          }
+
+          let nombreCliente = '';
+          const rawCliente = extraerValorEtiqueta(
+            lineas,
+            /(?:NOMBRE\s*Y\s*APELLIDO|APELLIDO\s*Y\s*NOMBRE|TITULAR|CLIENTE|SE[ÑN]OR(?:A|\(A\))?|SR\.?\/?SRA\.?|DESTINATARIO|A\s*NOMBRE\s*DE|USUARIO|SOCIO|RAZ[ÓO]N\s*SOCIAL)/i
+          );
+
+          if (rawCliente) {
+            const cortado = rawCliente.split(/\s+(?:DNI|D\.N\.I\.?|CUIT|CUIL|N[°ºo.]|CUENTA|DOMICILIO)\b/i)[0].trim();
+            if (cortado.length >= 3 && cortado.length <= 60 && cortado.toLowerCase() !== (empresa || '').toLowerCase()) {
+              nombreCliente = cortado;
+            }
+          }
+
+          if (!nombreCliente) {
+            for (const linea of lineas) {
+              const sinSimbolos = linea.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ\s]/g, ' ').replace(/\s+/g, ' ').trim();
+              const palabras = sinSimbolos.split(' ').filter((p) => p.length >= 2);
+              const prohibidas = /^(?:FACTURA|COMPROBANTE|RECIBO|TICKET|TOTAL|SUBTOTAL|IMPORTE|VENCIMIENTO|FECHA|EMISION|DOMICILIO|DIRECCION|PROVINCIA|LOCALIDAD|TELEFONO|CELULAR|EMAIL|CORREO|CLIENTE|TITULAR|SERVICIO|CONSUMO|KWH|PESOS|IVA|CAE|ORIGINAL|DUPLICADO|PAGO|COBRO|TRANSFERENCIA|BANCO|OPERACION)$/i;
+
+              if (
+                palabras.length >= 2 &&
+                palabras.length <= 4 &&
+                !/\d/.test(linea) &&
+                !palabras.some((p) => prohibidas.test(p)) &&
+                sinSimbolos.toLowerCase() !== (empresa || '').toLowerCase()
+              ) {
+                nombreCliente = sinSimbolos;
+                break;
+              }
+            }
+          }
+
+          let numeroCliente = '';
+          const rawNumCliente = extraerValorEtiqueta(
+            lineas,
+            /(?:N[°ºo.]?\s*(?:DE\s*)?(?:CLIENTE|CUENTA|SUMINISTRO|ABONADO|SOCIO|USUARIO|LEGAJO|OPERACI[ÓO]N|COMPROBANTE)|CLIENTE\s*N[°ºo.]?|CUENTA\s*N[°ºo.]?|NRO\.?\s*CLIENTE|NRO\.?\s*CUENTA)/i
+          );
+
+          if (rawNumCliente) {
+            const matchToken = rawNumCliente.match(/[A-Za-z0-9OIlBbSs-]{3,24}/);
+            if (matchToken) {
+              numeroCliente = limpiarDigitosOCR(matchToken[0]).replace(/^[-:]+|[-:]+$/g, '');
+            }
+          }
+
+          if (!numeroCliente) {
+            const mRespaldoNum = limpio.match(
+              /\b(?:CLIENTE|CUENTA|SUMINISTRO|ABONADO|SOCIO|USUARIO)\s*[:#\-]?\s*([A-Z0-9-]{4,20})\b/i
+            );
+            if (mRespaldoNum && mRespaldoNum[1] && !/^[A-ZÁÉÍÓÚÑ]+$/i.test(mRespaldoNum[1])) {
+              numeroCliente = limpiarDigitosOCR(mRespaldoNum[1]);
+            }
+          }
+
+          let dniCliente = '';
+          const textoNumCorregido = limpiarDigitosOCR(limpio);
+
+          const rawDni = extraerValorEtiqueta(
+            lineas.map((l) => limpiarDigitosOCR(l)),
+            /(?:DNI|D\.N\.I\.?|DOCUMENTO|CUIT|CUIL|C\.U\.I\.T\.?|C\.U\.I\.L\.?)/i
+          );
+
+          if (rawDni) {
+            const mCuitEnRaw = rawDni.match(/\b(20|23|24|27|30|33|34)[-\s]?\d{8}[-\s]?\d\b/);
+            const mDniEnRaw = rawDni.match(/\b\d{1,2}\.?\d{3}\.?\d{3}\b|\b\d{7,8}\b/);
+            if (mCuitEnRaw) dniCliente = mCuitEnRaw[0];
+            else if (mDniEnRaw) dniCliente = mDniEnRaw[0];
+          }
+
+          if (!dniCliente) {
+            const mCuit = textoNumCorregido.match(/\b(20|23|24|27|30|33|34)[-\s]?\d{8}[-\s]?\d\b/);
+            const mDniEtiqueta = textoNumCorregido.match(/(?:DNI|D\.N\.I\.?|DOCUMENTO|CUIT|CUIL)[:\s#.-]*([\d.]{7,13})/i);
+            const mDniPuntos = textoNumCorregido.match(/\b\d{1,2}\.\d{3}\.\d{3}\b/);
+            const mDni8 = textoNumCorregido.match(/\b\d{8}\b/);
+
+            if (mCuit) dniCliente = mCuit[0];
+            else if (mDniEtiqueta) dniCliente = mDniEtiqueta[1];
+            else if (mDniPuntos) dniCliente = mDniPuntos[0];
+            else if (mDni8) dniCliente = mDni8[0];
+          }
+
+          return {
+            concepto,
+            empresa,
+            monto,
+            fechaEmision,
+            fechaVencimiento,
+            fechaPago,
+            categoria,
+            nombreCliente,
+            numeroCliente,
+            dniCliente
+          };
+        };
+
+        const aplicarAnalisisAFormulario = (textoLeido) => {
+          const auto = analizarDocumentoAutomatico(textoLeido);
+
+          nuevoDoc.value.analisis = {
+            concepto: auto.concepto,
+            empresa: auto.empresa,
+            monto: auto.monto,
+            fechaEmision: auto.fechaEmision,
+            fechaVencimiento: auto.fechaVencimiento,
+            fechaPago: auto.fechaPago
+          };
+
+          nuevoDoc.value.categoria = auto.categoria;
+
+          nuevoDoc.value.cliente = {
+            nombre: auto.nombreCliente,
+            numero: auto.numeroCliente,
+            dni: auto.dniCliente
+          };
+
+          const partesTitulo = [auto.concepto, auto.empresa, auto.monto].filter(Boolean);
+          nuevoDoc.value.nombre = partesTitulo.join(' - ') || 'Documento digitalizado';
+        };
+
+        const reanalizarTexto = () => {
+          if (!nuevoDoc.value.textoCompleto) return;
+          aplicarAnalisisAFormulario(nuevoDoc.value.textoCompleto);
+          estadoOCR.value = 'Re-analizado desde el texto leído';
+        };
+
+        const ejecutarOCR = async (imagenDataUrl) => {
+          if (typeof Tesseract === 'undefined') {
+            estadoOCR.value = 'OCR no disponible; completá manualmente.';
+            return;
+          }
+
+          leyendoOCR.value = true;
+          estadoOCR.value = 'Analizando imagen (0%)...';
+
+          try {
+            const resultado = await Tesseract.recognize(imagenDataUrl, 'spa', {
+              logger: (m) => {
+                if (m.status === 'recognizing text') {
+                  const pct = Math.round((m.progress || 0) * 100);
+                  estadoOCR.value = `Analizando imagen (${pct}%)...`;
+                }
+              }
+            });
+
+            const textoLeido = resultado.data.text || '';
+            nuevoDoc.value.textoCompleto = textoLeido;
+            aplicarAnalisisAFormulario(textoLeido);
+
+            estadoOCR.value = 'Extracción automática lista';
+          } catch (err) {
+            console.error('Error al analizar documento:', err);
+            estadoOCR.value = 'No se pudo leer automáticamente; completá los campos.';
+          } finally {
+            leyendoOCR.value = false;
+          }
+        };
+
+        const procesarArchivo = (event) => {
+          const archivo = event.target.files?.[0];
+          if (!archivo) return;
+
+          const reader = new FileReader();
+          reader.onload = async (e) => {
+            const imgPreparada = await prepararImagenParaOCR(e.target.result);
+            nuevoDoc.value.imagen = imgPreparada;
+            errorForm.value = '';
+            await ejecutarOCR(imgPreparada);
+          };
+          reader.readAsDataURL(archivo);
+          event.target.value = '';
+        };
+
+        const guardarDocumento = () => {
+          if (!nuevoDoc.value.imagen) {
+            errorForm.value = 'Primero capturá una foto o seleccioná una imagen.';
+            return;
+          }
+
+          const tituloFinal =
+            nuevoDoc.value.nombre ||
+            [nuevoDoc.value.analisis.concepto, nuevoDoc.value.analisis.empresa]
+              .filter(Boolean)
+              .join(' - ') ||
+            'Documento sin título';
+
+          const registro = {
+            id: Date.now(),
+            nombre: tituloFinal,
+            categoria: nuevoDoc.value.categoria || 'Otros',
+            imagen: nuevoDoc.value.imagen,
+            textoCompleto: nuevoDoc.value.textoCompleto,
+            analisis: { ...nuevoDoc.value.analisis },
+            cliente: { ...nuevoDoc.value.cliente },
+            fecha: new Date().toLocaleDateString('es-AR')
+          };
+
+          documentos.value.unshift(registro);
+          cancelarFormulario();
+        };
+
+        const verDocumento = (doc) => {
+          documentoSeleccionado.value = doc;
+        };
+
+        const eliminarDocumento = (id) => {
+          const confirmar = window.confirm('¿Seguro que querés eliminar este documento del dispositivo?');
+          if (!confirmar) return;
+
+          documentos.value = documentos.value.filter((d) => d.id !== id);
+          if (documentoSeleccionado.value?.id === id) {
+            documentoSeleccionado.value = null;
+          }
+        };
+
+        return {
+          categorias,
+          documentos,
+          mostrarFormulario,
+          busqueda,
+          categoriaFiltro,
+          documentoSeleccionado,
+          errorForm,
+          leyendoOCR,
+          estadoOCR,
+          nuevoDoc,
+          totalCampos,
+          totalDetectados,
+          documentosFiltrados,
+          tieneValor,
+          abrirFormulario,
+          cancelarFormulario,
+          procesarArchivo,
+          reanalizarTexto,
+          guardarDocumento,
+          verDocumento,
+          eliminarDocumento
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
